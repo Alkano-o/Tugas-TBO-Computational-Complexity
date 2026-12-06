@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Computational Complexity — Tugas Individu TBO (Topik 3)</title>
+  <meta name="description" content="Penjelasan lengkap Computational Complexity, analisis asimtotik, hubungan dengan Teori Bahasa dan Otomata (TBO), serta kelas masalah P, NP, NP-Hard, dan NP-Complete.">
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: '#040610',
+            nebula: '#0b0f29',
+            cosmicPurple: '#7c3aed',
+            cosmicIndigo: '#4f46e5',
+            cosmicCyan: '#06b6d4',
+            cosmicMagenta: '#ec4899',
+          },
+          animation: {
+            'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 7s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Dark Galaxy Styling */
+    body {
+      background-color: #040610;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(236, 72, 153, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, #040610 0%, #080c24 50%, #040610 100%);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(13, 18, 46, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(139, 92, 246, 0.22);
+      box-shadow: 0 10px 35px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(6, 182, 212, 0.45);
+      box-shadow: 0 14px 40px -10px rgba(79, 70, 229, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-nav {
+      background: rgba(4, 6, 16, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(124, 58, 237, 0.25);
+    }
+
+    /* Cosmic Gradient Text */
+    .text-galaxy-gradient {
+      background: linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Custom Range Slider for Big-O Visualizer */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4, #7c3aed, #ec4899);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #7c3aed;
+      margin-top: -7px;
+      box-shadow: 0 0 14px rgba(124, 58, 237, 0.9);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Interactive Venn SVG Transitions */
+    .venn-region {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .venn-region:hover {
+      filter: brightness(1.25);
+    }
+    .venn-active {
+      stroke-width: 3.5px !important;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.65));
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #040610;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #312e81;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7c3aed;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.bottom-\[-150px\]{bottom:-150px}.left-\[-120px\]{left:-120px}.right-\[-100px\]{right:-100px}.top-0{top:0px}.top-\[-120px\]{top:-120px}.z-0{z-index:0}.z-10{z-index:10}.z-50{z-index:50}.-mx-1{margin-left:-0.25rem;margin-right:-0.25rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.ml-2{margin-left:0.5rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-10{margin-top:2.5rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-video{aspect-ratio:16 / 9}.h-1{height:0.25rem}.h-10{height:2.5rem}.h-12{height:3rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[420px\]{height:420px}.h-\[460px\]{height:460px}.h-full{height:100%}.h-48{height:12rem}.h-auto{height:auto}.h-3{height:0.75rem}.w-10{width:2.5rem}.w-12{width:3rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[420px\]{width:420px}.w-\[460px\]{width:460px}.w-full{width:100%}.w-48{width:12rem}.w-20{width:5rem}.min-w-\[260px\]{min-width:260px}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-xs{max-width:20rem}.max-w-\[440px\]{max-width:440px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes float{0%, 100%{transform:translateY(0px)}50%{transform:translateY(-10px)}}.animate-float{animation:float 7s ease-in-out infinite}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes pulse{50%{opacity:.5}}.animate-pulse-slow{animation:pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.scroll-mt-24{scroll-margin-top:6rem}.list-inside{list-style-position:inside}.list-disc{list-style-type:disc}.list-none{list-style-type:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-20 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-10 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2.5rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-white\/10 > :not([hidden]) ~ :not([hidden]){border-color:rgb(255 255 255 / 0.1)}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.scroll-smooth{scroll-behavior:smooth}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-t-4{border-top-width:4px}.border-cyan-400\/30{border-color:rgb(34 211 238 / 0.3)}.border-cyan-400\/40{border-color:rgb(34 211 238 / 0.4)}.border-cyan-500\/30{border-color:rgb(6 182 212 / 0.3)}.border-cyan-500\/35{border-color:rgb(6 182 212 / 0.35)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-indigo-400\/30{border-color:rgb(129 140 248 / 0.3)}.border-indigo-500\/30{border-color:rgb(99 102 241 / 0.3)}.border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}.border-pink-400\/30{border-color:rgb(244 114 182 / 0.3)}.border-pink-500\/30{border-color:rgb(236 72 153 / 0.3)}.border-purple-400\/30{border-color:rgb(192 132 252 / 0.3)}.border-purple-500\/20{border-color:rgb(168 85 247 / 0.2)}.border-purple-500\/30{border-color:rgb(168 85 247 / 0.3)}.border-purple-500\/40{border-color:rgb(168 85 247 / 0.4)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/5{border-color:rgb(255 255 255 / 0.05)}.border-cyan-300{--tw-border-opacity:1;border-color:rgb(103 232 249 / var(--tw-border-opacity, 1))}.border-cyan-400{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.border-cyan-400\/50{border-color:rgb(34 211 238 / 0.5)}.border-l-cyan-400{--tw-border-opacity:1;border-left-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.border-l-purple-500{--tw-border-opacity:1;border-left-color:rgb(168 85 247 / var(--tw-border-opacity, 1))}.border-t-cyan-400{--tw-border-opacity:1;border-top-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.border-t-pink-500{--tw-border-opacity:1;border-top-color:rgb(236 72 153 / var(--tw-border-opacity, 1))}.border-t-purple-500{--tw-border-opacity:1;border-top-color:rgb(168 85 247 / var(--tw-border-opacity, 1))}.border-t-indigo-500{--tw-border-opacity:1;border-top-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.bg-\[\#050817\]\/95{background-color:rgb(5 8 23 / 0.95)}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-cyan-500\/10{background-color:rgb(6 182 212 / 0.1)}.bg-cyan-500\/15{background-color:rgb(6 182 212 / 0.15)}.bg-cyan-500\/20{background-color:rgb(6 182 212 / 0.2)}.bg-cyan-600\/15{background-color:rgb(8 145 178 / 0.15)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-indigo-500\/20{background-color:rgb(99 102 241 / 0.2)}.bg-indigo-950\/80{background-color:rgb(30 27 75 / 0.8)}.bg-pink-500{--tw-bg-opacity:1;background-color:rgb(236 72 153 / var(--tw-bg-opacity, 1))}.bg-pink-500\/10{background-color:rgb(236 72 153 / 0.1)}.bg-pink-500\/15{background-color:rgb(236 72 153 / 0.15)}.bg-pink-500\/20{background-color:rgb(236 72 153 / 0.2)}.bg-purple-500\/10{background-color:rgb(168 85 247 / 0.1)}.bg-purple-500\/15{background-color:rgb(168 85 247 / 0.15)}.bg-purple-500\/20{background-color:rgb(168 85 247 / 0.2)}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-purple-700\/20{background-color:rgb(126 34 206 / 0.2)}.bg-purple-950\/60{background-color:rgb(59 7 100 / 0.6)}.bg-void\/60{background-color:rgb(4 6 16 / 0.6)}.bg-void\/70{background-color:rgb(4 6 16 / 0.7)}.bg-void\/80{background-color:rgb(4 6 16 / 0.8)}.bg-void\/90{background-color:rgb(4 6 16 / 0.9)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-cyan-500\/25{background-color:rgb(6 182 212 / 0.25)}.bg-indigo-500\/15{background-color:rgb(99 102 241 / 0.15)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-\[\#03050d\]\/90{background-color:rgb(3 5 13 / 0.9)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-cyan-400{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-500{--tw-gradient-from:#06b6d4 var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 182 212 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-950\/60{--tw-gradient-from:rgb(30 27 75 / 0.6) var(--tw-gradient-from-position);--tw-gradient-to:rgb(30 27 75 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-purple-600\/30{--tw-gradient-from:rgb(147 51 234 / 0.3) var(--tw-gradient-from-position);--tw-gradient-to:rgb(147 51 234 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-purple-950\/80{--tw-gradient-from:rgb(59 7 100 / 0.8) var(--tw-gradient-from-position);--tw-gradient-to:rgb(59 7 100 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cyan-500\/30{--tw-gradient-from:rgb(6 182 212 / 0.3) var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 182 212 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-950\/70{--tw-gradient-from:rgb(30 27 75 / 0.7) var(--tw-gradient-from-position);--tw-gradient-to:rgb(30 27 75 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-blue-400{--tw-gradient-from:#60a5fa var(--tw-gradient-from-position);--tw-gradient-to:rgb(96 165 250 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-400{--tw-gradient-from:#818cf8 var(--tw-gradient-from-position);--tw-gradient-to:rgb(129 140 248 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-pink-500{--tw-gradient-from:#ec4899 var(--tw-gradient-from-position);--tw-gradient-to:rgb(236 72 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-purple-500{--tw-gradient-from:#a855f7 var(--tw-gradient-from-position);--tw-gradient-to:rgb(168 85 247 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-indigo-600{--tw-gradient-to:rgb(79 70 229 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #4f46e5 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-nebula\/60{--tw-gradient-to:rgb(11 15 41 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(11 15 41 / 0.6) var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-purple-500{--tw-gradient-to:rgb(168 85 247 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #a855f7 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-purple-600{--tw-gradient-to:rgb(147 51 234 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #9333ea var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-purple-600\/30{--tw-gradient-to:rgb(147 51 234 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(147 51 234 / 0.3) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-cyan-500\/30{--tw-gradient-to:rgb(6 182 212 / 0.3) var(--tw-gradient-to-position)}.to-indigo-600{--tw-gradient-to:#4f46e5 var(--tw-gradient-to-position)}.to-indigo-950\/80{--tw-gradient-to:rgb(30 27 75 / 0.8) var(--tw-gradient-to-position)}.to-pink-500{--tw-gradient-to:#ec4899 var(--tw-gradient-to-position)}.to-pink-600{--tw-gradient-to:#db2777 var(--tw-gradient-to-position)}.to-purple-950\/60{--tw-gradient-to:rgb(59 7 100 / 0.6) var(--tw-gradient-to-position)}.to-pink-500\/30{--tw-gradient-to:rgb(236 72 153 / 0.3) var(--tw-gradient-to-position)}.to-purple-950\/70{--tw-gradient-to:rgb(59 7 100 / 0.7) var(--tw-gradient-to-position)}.to-fuchsia-500{--tw-gradient-to:#d946ef var(--tw-gradient-to-position)}.to-indigo-500{--tw-gradient-to:#6366f1 var(--tw-gradient-to-position)}.to-purple-500{--tw-gradient-to:#a855f7 var(--tw-gradient-to-position)}.to-rose-600{--tw-gradient-to:#e11d48 var(--tw-gradient-to-position)}.to-sky-500{--tw-gradient-to:#0ea5e9 var(--tw-gradient-to-position)}.to-teal-500{--tw-gradient-to:#14b8a6 var(--tw-gradient-to-position)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-1\.5{padding:0.375rem}.p-0\.5{padding:0.125rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.pb-24{padding-bottom:6rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.pt-8{padding-top:2rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.font-display{font-family:Space Grotesk, sans-serif}.font-mono{font-family:JetBrains Mono, monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[1\.1\]{line-height:1.1}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-pink-300{--tw-text-opacity:1;color:rgb(249 168 212 / var(--tw-text-opacity, 1))}.text-pink-400{--tw-text-opacity:1;color:rgb(244 114 182 / var(--tw-text-opacity, 1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-cyan-500\/25{--tw-shadow-color:rgb(6 182 212 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-500\/10{--tw-shadow-color:rgb(99 102 241 / 0.1);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-500\/30{--tw-shadow-color:rgb(99 102 241 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-purple-600\/30{--tw-shadow-color:rgb(147 51 234 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-cyan-500\/20{--tw-shadow-color:rgb(6 182 212 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.blur-\[120px\]{--tw-blur:blur(120px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-\[130px\]{--tw-blur:blur(130px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-purple-600 *::selection{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-purple-600::selection{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:-translate-y-0\.5:hover{--tw-translate-y:-0.125rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-indigo-400:hover{--tw-border-opacity:1;border-color:rgb(129 140 248 / var(--tw-border-opacity, 1))}.hover\:border-pink-400:hover{--tw-border-opacity:1;border-color:rgb(244 114 182 / var(--tw-border-opacity, 1))}.hover\:border-purple-400:hover{--tw-border-opacity:1;border-color:rgb(192 132 252 / var(--tw-border-opacity, 1))}.hover\:bg-cyan-500\/10:hover{background-color:rgb(6 182 212 / 0.1)}.hover\:bg-cyan-500\/20:hover{background-color:rgb(6 182 212 / 0.2)}.hover\:bg-purple-500:hover{--tw-bg-opacity:1;background-color:rgb(168 85 247 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-500\/20:hover{background-color:rgb(168 85 247 / 0.2)}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:bg-white\/5:hover{background-color:rgb(255 255 255 / 0.05)}.hover\:bg-white\/\[0\.03\]:hover{background-color:rgb(255 255 255 / 0.03)}.hover\:from-cyan-400:hover{--tw-gradient-from:#22d3ee var(--tw-gradient-from-position);--tw-gradient-to:rgb(34 211 238 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-indigo-500:hover{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-indigo-500:hover{--tw-gradient-to:#6366f1 var(--tw-gradient-to-position)}.hover\:to-pink-500:hover{--tw-gradient-to:#ec4899 var(--tw-gradient-to-position)}.hover\:text-cyan-200:hover{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-cyan-300:hover{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.hover\:text-pink-300:hover{--tw-text-opacity:1;color:rgb(249 168 212 / var(--tw-text-opacity, 1))}.focus\:border-cyan-400:focus{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-1:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-cyan-400:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(34 211 238 / var(--tw-ring-opacity, 1))}.group[open] .group-open\:rotate-180{--tw-rotate:180deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:min-w-\[320px\]{min-width:320px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:space-y-28 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(7rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(7rem * var(--tw-space-y-reverse))}.sm\:self-auto{align-self:auto}.sm\:p-10{padding:2.5rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:pt-8{padding-top:2rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-end{align-items:flex-end}.md\:items-center{align-items:center}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:text-7xl{font-size:4.5rem;line-height:1}}@media (min-width: 1280px){.xl\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style></head>
+<body class="antialiased selection:bg-purple-600 selection:text-white relative">
+
+  <!-- Animated Starfield Canvas Background -->
+  <canvas id="starfieldCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" width="708" height="828"></canvas>
+
+  <!-- Ambient Nebula Glow Orbs -->
+  <div class="fixed top-[-120px] left-[-120px] w-[420px] h-[420px] rounded-full bg-purple-700/20 blur-[120px] pointer-events-none z-0 animate-pulse-slow"></div>
+  <div class="fixed bottom-[-150px] right-[-100px] w-[460px] h-[460px] rounded-full bg-cyan-600/15 blur-[130px] pointer-events-none z-0 animate-pulse-slow"></div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand / Logo -->
+        <a href="#overview" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition">
+            <span class="font-mono font-bold text-white text-sm">O(n)</span>
+          </div>
+          <div>
+            <span class="font-display font-bold text-white tracking-tight text-base sm:text-lg">TBO<span class="text-cyan-400">.A</span></span>
+            <span class="hidden sm:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">NIM % 4 = 3</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1 text-xs xl:text-sm font-medium text-slate-300">
+          <a href="#overview" class="px-3 py-2 rounded-lg hover:text-white hover:bg-white/5 transition">Overview</a>
+          <a href="#video-presentasi" class="px-3 py-2 rounded-lg text-cyan-300 hover:text-cyan-200 hover:bg-cyan-500/10 transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-pink-500 animate-ping"></span>
+            Video Presentasi
+          </a>
+          <a href="#apa-itu" class="px-3 py-2 rounded-lg hover:text-white hover:bg-white/5 transition">1. Apa Itu?</a>
+          <a href="#cara-mengukur" class="px-3 py-2 rounded-lg hover:text-white hover:bg-white/5 transition">2. Cara Mengukur</a>
+          <a href="#hubungan-tbo" class="px-3 py-2 rounded-lg hover:text-white hover:bg-white/5 transition">3. Hubungan TBO</a>
+          <a href="#kelas-masalah" class="px-3 py-2 rounded-lg hover:text-white hover:bg-white/5 transition">4. Kelas P/NP</a>
+          <a href="#modul-lengkap" class="px-3 py-2 rounded-lg hover:text-white hover:bg-white/5 transition">Modul (0–3)</a>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" aria-label="Buka Navigasi" class="lg:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-purple-500/20 bg-[#050817]/95 px-4 pt-2 pb-4 space-y-1">
+      <a href="#overview" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-purple-500/20">Overview</a>
+      <a href="#video-presentasi" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-cyan-300 hover:bg-cyan-500/20">Video Presentasi (&lt; 15 Menit)</a>
+      <a href="#apa-itu" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-purple-500/20">1. Apa Itu Computational Complexity?</a>
+      <a href="#cara-mengukur" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-purple-500/20">2. Cara Mengukurnya (Big-O &amp; Simulator)</a>
+      <a href="#hubungan-tbo" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-purple-500/20">3. Hubungan dengan TBO</a>
+      <a href="#kelas-masalah" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-purple-500/20">4. Kelas Masalah: P, NP, NP-Hard, NP-Complete</a>
+      <a href="#modul-lengkap" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-purple-500/20">Cakupan Modul Lengkap (Topik 0–3)</a>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 space-y-20 sm:space-y-28">
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="overview" class="pt-4 sm:pt-8">
+      <div class="text-center max-w-4xl mx-auto space-y-6">
+        <!-- Top Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-950/80 border border-indigo-500/40 shadow-lg shadow-indigo-500/10">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span class="font-mono text-xs sm:text-sm font-semibold tracking-wider text-cyan-300 uppercase">
+            TUGAS INDIVIDU • TEORI BAHASA DAN OTOMATA (TBO)
+          </span>
+        </div>
+
+        <!-- Main Heading -->
+        <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.1]">
+          Computational <br class="hidden sm:inline">
+          <span class="text-galaxy-gradient">Complexity</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="text-base sm:text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed font-normal">
+          <span class="font-mono text-purple-300 font-semibold">Topik (3)</span> — Analisis Efisiensi Komputasi, Model Mesin Turing, dan Klasifikasi Kompleksitas Masalah <span class="font-mono text-cyan-300">P vs NP</span>.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <a href="#video-presentasi" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-purple-600/30 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"></path></svg>
+            Lihat Video Presentasi
+          </a>
+          <a href="#apa-itu" class="px-6 py-3.5 rounded-2xl glass-card text-slate-100 hover:text-white font-semibold text-sm sm:text-base transition transform hover:-translate-y-0.5">
+            Mulai Baca Materi ↓
+          </a>
+        </div>
+      </div>
+
+      <!-- Student Identity Bar (Editable in HTML or directly on screen) -->
+      <!-- CATATAN UNTUK MAHASISWA: Silakan ubah Nama, NIM, dan Kelas di bawah ini sesuai data diri Anda -->
+      <div class="mt-10 max-w-4xl mx-auto glass-card rounded-2xl p-4 sm:p-6 border border-cyan-500/30">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <span class="text-cyan-400">✦</span>
+            <h2 class="font-display font-semibold text-sm sm:text-base text-white tracking-wide uppercase">Identitas Mahasiswa</h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-void/60 rounded-xl p-3.5 border border-white/5">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Nama Mahasiswa</p>
+            <p contenteditable="true" class="mt-1 font-semibold text-white text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded px-1 -mx-1">[Naurah Al Khalisah]</p>
+          </div>
+          <div class="bg-void/60 rounded-xl p-3.5 border border-white/5">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">NIM</p>
+            <p contenteditable="true" class="mt-1 font-mono font-semibold text-cyan-300 text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded px-1 -mx-1">[D121251091]</p>
+          </div>
+          <div class="bg-void/60 rounded-xl p-3.5 border border-white/5">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Kelas / Mata Kuliah</p>
+            <p contenteditable="true" class="mt-1 font-semibold text-white text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded px-1 -mx-1">[Kelas A • TBO]</p>
+          </div>
+          <div class="bg-gradient-to-br from-purple-950/80 to-indigo-950/80 rounded-xl p-3.5 border border-purple-500/40">
+            <p class="text-[11px] font-mono uppercase tracking-wider text-purple-300">Pembagian Topik</p>
+            <p class="mt-1 font-mono font-bold text-pink-300 text-sm sm:text-base">NIM mod 4 = 3</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIDEO PRESENTATION SECTION ==================== -->
+    <section id="video-presentasi" class="scroll-mt-24">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 border border-pink-500/30 relative overflow-hidden">
+        <!-- Decorative Top Glow -->
+        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500"></div>
+
+        <div class="max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 roundDURASed-full bg-pink-500/15 border border-pink-500/30 text-pink-300 font-mono text-xs font-semibold">
+            <span>🎥</span> PENJELASAN LISAN •
+          </div>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold text-white">
+            Video Presentasi: <span class="text-cyan-300">Topik (3) Computational Complexity</span>
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Sesuai ketentuan tugas individu Teori Bahasa dan Otomata, penjelasan lisan berfokus khusus pada hasil pembagian modulo NIM yaitu <strong class="text-white">Topik (3): Computational Complexity</strong> dengan durasi di bawah 15 menit, sedangkan halaman web ini memuat penjelasan tertulis yang terstruktur lengkap.
+          </p>
+
+          <!-- Primary Google Drive Link Button -->
+          <!-- GANTI href="#link-video-gdrive" DENGAN LINK GOOGLE DRIVE VIDEO ANDA -->
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a id="primaryVideoLink" href="https://drive.google.com/file/d/10wINgERQ6DyO-e_qiqQgHHgwScDVq0_7/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+              </svg>
+              Tonton Video Penjelasan (Google Drive)
+            </a>
+            <span class="text-xs font-mono text-slate-400">Target: &lt; 15:00 Menit • Google Drive</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 1: WHAT IS IT? ==================== -->
+    <section id="apa-itu" class="scroll-mt-24 space-y-8">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest text-cyan-400">Bagian 01 • Definisi Fundamental</span>
+        <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-white">
+          What is Computational Complexity? <span class="block text-xl sm:text-2xl font-medium text-purple-300 mt-1">(Apa Itu Kompleksitas Komputasi?)</span>
+        </h2>
+      </div>
+
+      <!-- Main Explanation Card -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+        <p class="text-slate-200 text-base sm:text-lg leading-relaxed">
+          <strong class="text-cyan-300">Computational Complexity (Kompleksitas Komputasi)</strong> adalah cabang fundamental dalam Ilmu Komputer Teoretis (Theoretical Computer Science) yang mempelajari dan mengklasifikasikan masalah komputasi berdasarkan <strong class="text-white">jumlah sumber daya komputasi (computational resources)</strong> yang dibutuhkan oleh suatu algoritma untuk menyelesaikannya sebagai fungsi dari ukuran masukan (<span class="font-mono text-pink-300 bg-pink-500/10 px-1.5 py-0.5 rounded">input size = n</span>).
+        </p>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          Jika <strong class="text-purple-300">Teori Komputabilitas (Computability Theory)</strong> bertanya <em>"Apakah suatu masalah dapat dipecahkan oleh komputer (Mesin Turing)?"</em>, maka <strong class="text-cyan-300">Teori Kompleksitas Komputasi</strong> melangkah lebih jauh dengan bertanya: <em>"Seberapa efisien masalah tersebut dapat dipecahkan secara realistis tanpa menghabiskan waktu jutaan tahun atau memori tak terbatas?"</em>
+        </p>
+      </div>
+
+      <!-- Two Core Dimensions: Time vs Space -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Time Complexity -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 border-l-4 border-l-cyan-400">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 font-mono font-bold text-lg">
+              T(n)
+            </div>
+            <span class="font-mono text-xs px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">Dimensi Utama #1</span>
+          </div>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-white mb-2">Time Complexity (Kompleksitas Waktu)</h3>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+            Mengukur jumlah <strong class="text-white">langkah operasi dasar (elementary operations)</strong> atau transisi state pada Mesin Turing yang diperlukan algoritma hingga mencapai kondisi berhenti (<em>halting</em>) untuk input berukuran <code class="font-mono text-cyan-300">n</code>.
+          </p>
+          <div class="bg-void/70 rounded-xl p-3.5 border border-white/5 text-xs font-mono text-slate-300">
+            Contoh: Mencari elemen pada array tak terurut berukuran <span class="text-cyan-300">n</span> membutuhkan paling banyak <span class="text-pink-300">n</span> perbandingan → <span class="text-white font-semibold">T(n) = O(n)</span>.
+          </div>
+        </div>
+
+        <!-- Space Complexity -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 border-l-4 border-l-purple-500">
+          <div class="flex items-center justify-between mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center text-purple-300 font-mono font-bold text-lg">
+              S(n)
+            </div>
+            <span class="font-mono text-xs px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/30">Dimensi Utama #2</span>
+          </div>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-white mb-2">Space Complexity (Kompleksitas Ruang)</h3>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+            Mengukur jumlah <strong class="text-white">sel memori tambahan (auxiliary memory / pita kerja Mesin Turing)</strong> yang dibutuhkan selama eksekusi algoritma berlangsung sebagai fungsi dari ukuran input <code class="font-mono text-purple-300">n</code>.
+          </p>
+          <div class="bg-void/70 rounded-xl p-3.5 border border-white/5 text-xs font-mono text-slate-300">
+            Catatan Teoretis: Ruang dapat digunakan kembali (<span class="text-purple-300">reusable</span>), sedangkan waktu tidak. Oleh karena itu selalu berlaku <span class="text-cyan-300 font-semibold">TIME(f(n)) ⊆ SPACE(f(n))</span>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Algorithm Complexity vs Inherent Problem Complexity -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-indigo-950/60 via-nebula/60 to-purple-950/60">
+        <h3 class="font-display text-xl font-bold text-white mb-4 flex items-center gap-2">
+          <span class="text-pink-400">◈</span> Perbedaan Penting: Algorithm Complexity vs. Problem Complexity
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm sm:text-base">
+          <div class="bg-void/60 rounded-2xl p-5 border border-white/10">
+            <h4 class="font-mono font-bold text-cyan-300 mb-2">1. Algorithm Complexity (Kompleksitas Algoritma)</h4>
+            <p class="text-slate-300 leading-relaxed">
+              Efisiensi dari <strong class="text-white">satu metode spesifik</strong>. Misalnya, algoritma <em>Bubble Sort</em> memiliki kompleksitas waktu <code class="font-mono text-pink-300">O(n²)</code>, sedangkan <em>Merge Sort</em> memiliki kompleksitas <code class="font-mono text-cyan-300">O(n log n)</code> untuk masalah yang sama.
+            </p>
+          </div>
+          <div class="bg-void/60 rounded-2xl p-5 border border-white/10">
+            <h4 class="font-mono font-bold text-purple-300 mb-2">2. Inherent Problem Complexity (Kompleksitas Masalah)</h4>
+            <p class="text-slate-300 leading-relaxed">
+              Batas bawah (<em>lower bound</em>) sumber daya yang dibutuhkan oleh <strong class="text-white">algoritma terbaik yang mungkin ada</strong> untuk memecahkan masalah tersebut. Masalah dibagi menjadi <span class="text-emerald-400 font-semibold">Tractable</span> (dapat diselesaikan dalam waktu polinomial) dan <span class="text-rose-400 font-semibold">Intractable</span> (membutuhkan waktu eksponensial).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: HOW TO MEASURE IT? ==================== -->
+    <section id="cara-mengukur" class="scroll-mt-24 space-y-8">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest text-purple-400">Bagian 02 • Analisis Asimtotik</span>
+        <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-white">
+          How to Measure It? <span class="block text-xl sm:text-2xl font-medium text-cyan-300 mt-1">(Bagaimana Cara Mengukurnya?)</span>
+        </h2>
+        <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+          Mengukur performa algoritma menggunakan detik (<em>wall-clock time</em>) tidak valid secara ilmiah karena bergantung pada kecepatan prosesor, bahasa pemrograman, dan sistem operasi. Oleh karena itu, digunakan <strong class="text-white">Asymptotic Analysis (Analisis Asimtotik)</strong> yang mengamati laju pertumbuhan fungsi saat <code class="font-mono text-cyan-300">n → ∞</code>.
+        </p>
+      </div>
+
+      <!-- Three Asymptotic Notations -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Big-O -->
+        <div class="glass-card rounded-3xl p-6 flex flex-col justify-between border-t-4 border-t-pink-500">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-2xl font-bold text-pink-400">O(f(n))</span>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-pink-500/15 text-pink-300">Upper Bound</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-white mb-2">Big-O Notation (Worst-Case)</h3>
+            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+              Menyatakan <strong class="text-white">batas atas asimtotik</strong> (skenario terburuk). Menjamin bahwa waktu eksekusi algoritma tidak akan pernah tumbuh lebih cepat daripada fungsi <code class="font-mono text-pink-300">f(n)</code> untuk <code class="font-mono">n</code> yang cukup besar.
+            </p>
+          </div>
+          <div class="bg-void/80 rounded-xl p-3 border border-white/5 font-mono text-xs text-slate-300">
+            ∃ c &gt; 0, n₀ ≥ 1 : 0 ≤ T(n) ≤ c·f(n), ∀ n ≥ n₀
+          </div>
+        </div>
+
+        <!-- Big-Omega -->
+        <div class="glass-card rounded-3xl p-6 flex flex-col justify-between border-t-4 border-t-cyan-400">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-2xl font-bold text-cyan-400">Ω(f(n))</span>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300">Lower Bound</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-white mb-2">Big-Omega Notation (Best-Case)</h3>
+            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+              Menyatakan <strong class="text-white">batas bawah asimtotik</strong> (skenario terbaik / minimum kebutuhan). Menunjukkan bahwa algoritma membutuhkan setidaknya laju pertumbuhan <code class="font-mono text-cyan-300">f(n)</code> untuk menyelesaikan masalah.
+            </p>
+          </div>
+          <div class="bg-void/80 rounded-xl p-3 border border-white/5 font-mono text-xs text-slate-300">
+            ∃ c &gt; 0, n₀ ≥ 1 : 0 ≤ c·f(n) ≤ T(n), ∀ n ≥ n₀
+          </div>
+        </div>
+
+        <!-- Big-Theta -->
+        <div class="glass-card rounded-3xl p-6 flex flex-col justify-between border-t-4 border-t-purple-500">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-2xl font-bold text-purple-400">Θ(f(n))</span>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300">Tight Bound</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-white mb-2">Big-Theta Notation (Average / Exact)</h3>
+            <p class="text-slate-300 text-sm leading-relaxed mb-4">
+              Menyatakan <strong class="text-white">batas ketat asimtotik</strong> (<em>tight bound</em>). Berlaku apabila fungsi terapit oleh batas atas <code class="font-mono text-pink-300">O(f(n))</code> dan batas bawah <code class="font-mono text-cyan-300">Ω(f(n))</code> secara bersamaan.
+            </p>
+          </div>
+          <div class="bg-void/80 rounded-xl p-3 border border-white/5 font-mono text-xs text-slate-300">
+            c₁·f(n) ≤ T(n) ≤ c₂·f(n), ∀ n ≥ n₀
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE FEATURE 1: BIG-O GROWTH SIMULATOR -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 border border-cyan-500/35">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-white/10">
+          <div>
+            <span class="inline-block font-mono text-xs px-2.5 py-1 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-2">
+              SIMULATOR INTERAKTIF
+            </span>
+            <h3 class="font-display text-2xl font-bold text-white">
+              Simulator Pertumbuhan Kompleksitas (Big-O Visualizer)
+            </h3>
+            <p class="text-sm text-slate-300 mt-1">
+              Geser nilai ukuran input <code class="font-mono text-cyan-300">n</code> untuk melihat ledakan jumlah operasi antara algoritma polinomial vs eksponensial.
+            </p>
+          </div>
+
+          <!-- Slider Control -->
+          <div class="bg-void/80 p-4 rounded-2xl border border-purple-500/30 min-w-[260px] sm:min-w-[320px]">
+            <div class="flex items-center justify-between mb-2">
+              <label for="nSlider" class="font-mono text-xs text-slate-300">Ukuran Input (n):</label>
+              <span id="nValueDisplay" class="font-mono text-xl font-bold text-cyan-300 bg-cyan-500/10 px-3 py-0.5 rounded-lg border border-cyan-500/30">n = 10</span>
+            </div>
+            <input id="nSlider" type="range" min="1" max="30" value="10" class="w-full">
+            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+              <span>n = 1</span>
+              <span>n = 15</span>
+              <span>n = 30</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Bars Container -->
+        <div id="bigOBarsContainer" class="mt-6 space-y-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between text-xs sm:text-sm gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-emerald-300 w-20">O(1)</span>
+                  <span class="text-white font-medium">Constant Time</span>
+                  <span class="hidden sm:inline text-xs text-slate-400">(Akses indeks array)</span>
+                </div>
+                <span class="font-mono font-semibold text-white bg-void/80 px-2.5 py-0.5 rounded-md border border-white/10">
+                  1 operasi
+                </span>
+              </div>
+              <div class="w-full h-3 bg-void/90 rounded-full overflow-hidden border border-white/5 p-0.5">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300" style="width: 4%"></div>
+              </div>
+            </div>
+          
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between text-xs sm:text-sm gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-cyan-300 w-20">O(log n)</span>
+                  <span class="text-white font-medium">Logarithmic Time</span>
+                  <span class="hidden sm:inline text-xs text-slate-400">(Binary Search)</span>
+                </div>
+                <span class="font-mono font-semibold text-white bg-void/80 px-2.5 py-0.5 rounded-md border border-white/10">
+                  3 operasi
+                </span>
+              </div>
+              <div class="w-full h-3 bg-void/90 rounded-full overflow-hidden border border-white/5 p-0.5">
+                <div class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-500 transition-all duration-300" style="width: 6.666666666368086%"></div>
+              </div>
+            </div>
+          
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between text-xs sm:text-sm gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-blue-300 w-20">O(n)</span>
+                  <span class="text-white font-medium">Linear Time</span>
+                  <span class="hidden sm:inline text-xs text-slate-400">(Linear Search / DFA)</span>
+                </div>
+                <span class="font-mono font-semibold text-white bg-void/80 px-2.5 py-0.5 rounded-md border border-white/10">
+                  10 operasi
+                </span>
+              </div>
+              <div class="w-full h-3 bg-void/90 rounded-full overflow-hidden border border-white/5 p-0.5">
+                <div class="h-full rounded-full bg-gradient-to-r from-blue-400 to-indigo-500 transition-all duration-300" style="width: 11.531438728274534%"></div>
+              </div>
+            </div>
+          
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between text-xs sm:text-sm gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-indigo-300 w-20">O(n log n)</span>
+                  <span class="text-white font-medium">Linearithmic Time</span>
+                  <span class="hidden sm:inline text-xs text-slate-400">(Merge Sort / Quick Sort)</span>
+                </div>
+                <span class="font-mono font-semibold text-white bg-void/80 px-2.5 py-0.5 rounded-md border border-white/10">
+                  33 operasi
+                </span>
+              </div>
+              <div class="w-full h-3 bg-void/90 rounded-full overflow-hidden border border-white/5 p-0.5">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigo-400 to-purple-500 transition-all duration-300" style="width: 16.958209470074955%"></div>
+              </div>
+            </div>
+          
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between text-xs sm:text-sm gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-purple-300 w-20">O(n²)</span>
+                  <span class="text-white font-medium">Quadratic Time</span>
+                  <span class="hidden sm:inline text-xs text-slate-400">(Bubble Sort / Nested Loop)</span>
+                </div>
+                <span class="font-mono font-semibold text-white bg-void/80 px-2.5 py-0.5 rounded-md border border-white/10">
+                  100 operasi
+                </span>
+              </div>
+              <div class="w-full h-3 bg-void/90 rounded-full overflow-hidden border border-white/5 p-0.5">
+                <div class="h-full rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all duration-300" style="width: 22.194038274845308%"></div>
+              </div>
+            </div>
+          
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between text-xs sm:text-sm gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-pink-400 w-20">O(2ⁿ)</span>
+                  <span class="text-white font-medium">Exponential Time</span>
+                  <span class="hidden sm:inline text-xs text-slate-400">(Brute-force SAT / Subset)</span>
+                </div>
+                <span class="font-mono font-semibold text-white bg-void/80 px-2.5 py-0.5 rounded-md border border-white/10">
+                  1.024 operasi
+                </span>
+              </div>
+              <div class="w-full h-3 bg-void/90 rounded-full overflow-hidden border border-white/5 p-0.5">
+                <div class="h-full rounded-full bg-gradient-to-r from-pink-500 to-rose-600 transition-all duration-300" style="width: 33.33802731314958%"></div>
+              </div>
+            </div>
+          </div>
+
+        <div class="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400 font-mono">
+          <span>*Skala bar menggunakan normalisasi logaritmik agar O(1) hingga O(2ⁿ) tetap terlihat proporsional.</span>
+          <span id="timeEstimateText" class="text-pink-300">Pada n = 10: O(n²) hanya 100 operasi, sedangkan O(2ⁿ) melonjak menjadi 1.024 operasi!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: RELATION TO TBO ==================== -->
+    <section id="hubungan-tbo" class="scroll-mt-24 space-y-8">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest text-pink-400">Bagian 03 • Keterkaitan Mata Kuliah</span>
+        <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-white">
+          Relation to Formal Language &amp; Automata <span class="block text-xl sm:text-2xl font-medium text-purple-300 mt-1">(Hubungan dengan Teori Bahasa dan Otomata)</span>
+        </h2>
+        <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+          Teori Kompleksitas Komputasi tidak berdiri terpisah dari Teori Bahasa dan Otomata (TBO)—melainkan merupakan <strong class="text-white">kelanjutan langsung dari model komputasi formal</strong> (Automata, Grammar, dan Mesin Turing).
+        </p>
+      </div>
+
+      <!-- 3 Key Connections -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass-card rounded-3xl p-6 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center font-mono font-bold text-indigo-300">01</div>
+          <h3 class="font-display text-lg font-bold text-white">Mesin Turing sebagai Tolok Ukur Formal</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Seluruh definisi kelas kompleksitas (<code class="font-mono text-cyan-300">P</code>, <code class="font-mono text-purple-300">NP</code>, <code class="font-mono text-pink-300">PSPACE</code>) didefinisikan secara matematis menggunakan <strong class="text-white">Mesin Turing (Turing Machine)</strong>. Kelas <code class="font-mono text-cyan-300">P</code> adalah bahasa yang diputuskan oleh <em>Deterministic Turing Machine (DTM)</em> dalam waktu polinomial, sedangkan <code class="font-mono text-purple-300">NP</code> didefinisikan oleh <em>Non-Deterministic Turing Machine (NTM)</em>.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center font-mono font-bold text-cyan-300">02</div>
+          <h3 class="font-display text-lg font-bold text-white">Decidability vs. Efficiency</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Dalam TBO, kita mempelajari apakah sebuah bahasa <code class="font-mono text-cyan-300">L</code> bersifat <em>Decidable</em> (dapat diterima/ditolak oleh Mesin Turing yang selalu berhenti). Kompleksitas Komputasi membedah lebih dalam himpunan bahasa <em>Decidable</em> tersebut berdasarkan berapa banyak langkah transisi (<code class="font-mono text-pink-300">δ</code>) yang diperlukan untuk memverifikasi keanggotaan string <code class="font-mono">w ∈ L</code>.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-400/30 flex items-center justify-center font-mono font-bold text-pink-300">03</div>
+          <h3 class="font-display text-lg font-bold text-white">Kekuatan Ekspresif Hirarki Chomsky</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Semakin tinggi level bahasa dalam <strong class="text-white">Chomsky Hierarchy</strong> (dari Regular hingga Recursively Enumerable), semakin besar kapasitas memori otomata yang dibutuhkan (tanpa memori → Stack → Pita Terbatas → Pita Tak Terbatas), yang berbanding lurus dengan meningkatnya kompleksitas waktu &amp; ruang pengenalan bahasa.
+          </p>
+        </div>
+      </div>
+
+      <!-- Chomsky Hierarchy & Automata Complexity Table -->
+      <div class="glass-card rounded-3xl overflow-hidden border border-purple-500/30">
+        <div class="p-6 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-xl font-bold text-white">Pemetaan Hirarki Chomsky &amp; Kompleksitas Komputasi</h3>
+            <p class="text-xs sm:text-sm text-slate-400">Perbandingan model otomata TBO terhadap kompleksitas waktu dan ruang pengenalan bahasa (Membership Problem).</p>
+          </div>
+          <span class="font-mono text-xs px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 self-start sm:self-auto">
+            Chomsky ↔ Complexity
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-void/80 text-xs font-mono uppercase tracking-wider text-cyan-300 border-b border-white/10">
+                <th class="py-4 px-5">Tipe Bahasa (Chomsky)</th>
+                <th class="py-4 px-5">Model Otomata</th>
+                <th class="py-4 px-5">Kompleksitas Waktu</th>
+                <th class="py-4 px-5">Kompleksitas Ruang</th>
+                <th class="py-4 px-5">Kelas Kompleksitas</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10 text-sm">
+              <tr class="hover:bg-white/[0.03] transition">
+                <td class="py-4 px-5 font-semibold text-white">Type 3: Regular Languages</td>
+                <td class="py-4 px-5 text-slate-300">Finite Automata (DFA / NFA)</td>
+                <td class="py-4 px-5 font-mono text-emerald-400">O(n) (Linear)</td>
+                <td class="py-4 px-5 font-mono text-emerald-400">O(1) (Konstan)</td>
+                <td class="py-4 px-5"><span class="font-mono text-xs px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">REG ⊂ P</span></td>
+              </tr>
+              <tr class="hover:bg-white/[0.03] transition">
+                <td class="py-4 px-5 font-semibold text-white">Type 2: Context-Free Languages</td>
+                <td class="py-4 px-5 text-slate-300">Pushdown Automata (PDA / CFG)</td>
+                <td class="py-4 px-5 font-mono text-cyan-300">O(n³) (Algoritma CYK)</td>
+                <td class="py-4 px-5 font-mono text-cyan-300">O(n²)</td>
+                <td class="py-4 px-5"><span class="font-mono text-xs px-2.5 py-1 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">CFL ⊆ P</span></td>
+              </tr>
+              <tr class="hover:bg-white/[0.03] transition">
+                <td class="py-4 px-5 font-semibold text-white">Type 1: Context-Sensitive Languages</td>
+                <td class="py-4 px-5 text-slate-300">Linear Bounded Automata (LBA)</td>
+                <td class="py-4 px-5 font-mono text-purple-300">O(2<sup>O(n)</sup>) (Eksponensial)</td>
+                <td class="py-4 px-5 font-mono text-purple-300">O(n) (Pita Terbatas)</td>
+                <td class="py-4 px-5"><span class="font-mono text-xs px-2.5 py-1 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30">PSPACE-Complete</span></td>
+              </tr>
+              <tr class="hover:bg-white/[0.03] transition">
+                <td class="py-4 px-5 font-semibold text-white">Type 0: Recursively Enumerable</td>
+                <td class="py-4 px-5 text-slate-300">Turing Machine (DTM / NTM)</td>
+                <td class="py-4 px-5 font-mono text-pink-300">Bervariasi / Undecidable</td>
+                <td class="py-4 px-5 font-mono text-pink-300">Tak Terbatas (∞)</td>
+                <td class="py-4 px-5"><span class="font-mono text-xs px-2.5 py-1 rounded-md bg-pink-500/15 text-pink-300 border border-pink-500/30">P, NP, EXPTIME, RE</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: P, NP, NP-HARD, NP-COMPLETE ==================== -->
+    <section id="kelas-masalah" class="scroll-mt-24 space-y-10">
+      <div class="max-w-3xl">
+        <span class="font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest text-cyan-400">Bagian 04 • Klasifikasi Kompleksitas</span>
+        <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-white">
+          Problem Classes: P, NP, NP-Hard, NP-Complete <span class="block text-xl sm:text-2xl font-medium text-pink-300 mt-1">(Kelas-Kelas Masalah Komputasi)</span>
+        </h2>
+        <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+          Dalam teori kompleksitas, masalah keputusan (<em>Decision Problems</em> yang jawabannya <strong>YA</strong> atau <strong>TIDAK</strong>) dikelompokkan berdasarkan kemudahan dalam <strong class="text-white">menyelesaikan (solving)</strong> versus <strong class="text-cyan-300">memverifikasi solusi (verifying)</strong>.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE FEATURE 2: INTERACTIVE VENN DIAGRAM (P vs NP) -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 border border-indigo-500/40">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
+          <div>
+            <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30">
+              DIAGRAM VENN INTERAKTIF
+            </span>
+            <h3 class="mt-2 font-display text-2xl font-bold text-white">Eksplorasi Relasi P, NP, NP-Complete &amp; NP-Hard</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Klik salah satu wilayah pada diagram atau ubah asumsi <code class="font-mono text-cyan-300">P ≠ NP</code> vs <code class="font-mono text-pink-300">P = NP</code>.</p>
+          </div>
+
+          <!-- Toggle P != NP vs P == NP -->
+          <div class="inline-flex rounded-2xl bg-void/90 p-1.5 border border-white/10 self-start">
+            <button id="btnPNeqNP" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-bold bg-indigo-600 text-white shadow transition">
+              Asumsi P ≠ NP (Umum)
+            </button>
+            <button id="btnPEqNP" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-bold text-slate-400 hover:text-white transition">
+              Jika P = NP
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Left SVG Diagram -->
+          <div class="lg:col-span-6 flex items-center justify-center bg-void/60 rounded-2xl p-4 border border-white/5">
+            <!-- SVG View for P != NP -->
+            <svg id="vennDiagramSvg" viewBox="0 0 460 360" class="w-full max-w-[440px] h-auto select-none">
+              <defs>
+                <radialGradient id="gradNP" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.28"></stop>
+                  <stop offset="100%" stop-color="#312e81" stop-opacity="0.12"></stop>
+                </radialGradient>
+                <radialGradient id="gradP" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.45"></stop>
+                  <stop offset="100%" stop-color="#0891b2" stop-opacity="0.2"></stop>
+                </radialGradient>
+                <radialGradient id="gradNPHard" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ec4899" stop-opacity="0.28"></stop>
+                  <stop offset="100%" stop-color="#831843" stop-opacity="0.12"></stop>
+                </radialGradient>
+              </defs>
+
+              <!-- Region: NP (Bottom Circle) -->
+              <ellipse id="svg-NP" data-class="NP" cx="230" cy="235" rx="155" ry="105" fill="url(#gradNP)" stroke="#6366f1" stroke-width="2" class="venn-region"></ellipse>
+
+              <!-- Region: NP-Hard (Top Circle overlapping NP) -->
+              <ellipse id="svg-NPHard" data-class="NPHard" cx="230" cy="125" rx="155" ry="105" fill="url(#gradNPHard)" stroke="#ec4899" stroke-width="2" class="venn-region"></ellipse>
+
+              <!-- Region: NP-Complete (Intersection of NP and NP-Hard) -->
+              <path id="svg-NPComplete" data-class="NPComplete" d="M 103 180 A 155 105 0 0 1 357 180 A 155 105 0 0 1 103 180 Z" fill="rgba(168, 85, 247, 0.42)" stroke="#c084fc" stroke-width="2.2" class="venn-region"></path>
+
+              <!-- Region: P (Inside bottom of NP) -->
+              <ellipse id="svg-P" data-class="P" cx="230" cy="275" rx="85" ry="48" fill="url(#gradP)" stroke="#22d3ee" stroke-width="2.2" class="venn-region venn-active"></ellipse>
+
+              <!-- Labels -->
+              <text x="230" y="72" text-anchor="middle" fill="#f472b6" font-family="JetBrains Mono, monospace" font-weight="700" font-size="16" pointer-events="none">NP-Hard</text>
+              <text x="230" y="92" text-anchor="middle" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="11" pointer-events="none">(Halting Problem, TSP Opt)</text>
+
+              <text x="230" y="176" text-anchor="middle" fill="#f3e8ff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" pointer-events="none">NP-Complete</text>
+              <text x="230" y="193" text-anchor="middle" fill="#e9d5ff" font-family="Inter, sans-serif" font-size="10.5" pointer-events="none">NP ∩ NP-Hard (3-SAT, Clique)</text>
+
+              <text x="115" y="232" text-anchor="middle" fill="#a5b4fc" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" pointer-events="none">NP</text>
+              <text x="345" y="232" text-anchor="middle" fill="#a5b4fc" font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" pointer-events="none">NP</text>
+
+              <text x="230" y="274" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="17" pointer-events="none">P</text>
+              <text x="230" y="291" text-anchor="middle" fill="#cffafe" font-family="Inter, sans-serif" font-size="10.5" pointer-events="none">Polynomial Time (Sorting, Dijkstra)</text>
+            </svg>
+
+            <!-- Alternative Collapsed View if P = NP -->
+            <div id="pEqualsNpView" class="hidden w-full py-10 px-4 text-center space-y-4">
+              <div class="w-48 h-48 mx-auto rounded-full bg-gradient-to-br from-cyan-500/30 via-purple-600/30 to-pink-500/30 border-2 border-cyan-300 flex flex-col items-center justify-center p-4 shadow-lg shadow-cyan-500/20">
+                <span class="font-mono font-bold text-lg text-white">P = NP = NP-Complete</span>
+                <span class="text-xs text-cyan-200 mt-1">Semua melebur menjadi satu kelas!</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 max-w-sm mx-auto">
+                Jika ditemukan satu saja algoritma polinomial untuk masalah <strong class="text-purple-300">NP-Complete</strong>, maka seluruh masalah di <strong class="text-cyan-300">NP</strong> dapat diselesaikan dengan cepat (sekaligus meruntuhkan kriptografi modern seperti RSA).
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Detail Inspector Panel -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="flex flex-wrap gap-2">
+              <button data-select="P" class="venn-pill px-3.5 py-1.5 rounded-xl font-mono text-xs font-bold bg-indigo-600 text-white border border-cyan-400 shadow">Class P</button>
+              <button data-select="NP" class="venn-pill px-3.5 py-1.5 rounded-xl font-mono text-xs font-bold bg-white/5 text-slate-300 border border-white/10 hover:border-purple-400">Class NP</button>
+              <button data-select="NPComplete" class="venn-pill px-3.5 py-1.5 rounded-xl font-mono text-xs font-bold bg-white/5 text-slate-300 border border-white/10 hover:border-purple-400">NP-Complete</button>
+              <button data-select="NPHard" class="venn-pill px-3.5 py-1.5 rounded-xl font-mono text-xs font-bold bg-white/5 text-slate-300 border border-white/10 hover:border-purple-400">NP-Hard</button>
+            </div>
+
+            <div id="vennDetailBox" class="bg-void/80 rounded-2xl p-6 border border-cyan-500/30 space-y-3">
+          <span class="inline-block font-mono text-[11px] font-bold px-2.5 py-1 rounded-md border text-cyan-300 bg-cyan-500/15 border-cyan-500/30">
+            CLASS P • POLYNOMIAL TIME
+          </span>
+          <h4 class="font-display text-xl font-bold text-white">Kelas P (Mudah Diselesaikan)</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">Masalah keputusan yang dapat dipecahkan secara cepat oleh komputer deterministik dalam waktu polinomial O(nᵏ).</p>
+          <div class="bg-void/90 rounded-xl p-3 border border-white/10 font-mono text-xs text-cyan-300">
+            Solving: Waktu Polinomial  |  Verifying: Waktu Polinomial
+          </div>
+          <p class="text-xs text-slate-400">
+            <strong class="text-slate-200">Contoh:</strong> Binary Search, Merge Sort, Dijkstra Shortest Path, Pengenalan Bahasa Regular &amp; Context-Free.
+          </p>
+        </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed 4-Card Breakdown Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 1. Class P -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 border-t-4 border-t-cyan-400 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Tractable / Efisien</span>
+            <span class="font-mono text-xl font-bold text-cyan-300">P</span>
+          </div>
+          <h3 class="font-display text-2xl font-bold text-white">1. Class P (Polynomial Time)</h3>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Himpunan semua masalah keputusan (<em>decision problems</em>) yang dapat <strong class="text-white">diselesaikan (solved)</strong> oleh <strong class="text-cyan-300">Deterministic Turing Machine (DTM)</strong> dalam waktu polinomial <code class="font-mono text-cyan-300">O(nᵏ)</code> untuk suatu konstanta <code class="font-mono">k ≥ 0</code>.
+          </p>
+          <div class="bg-void/70 rounded-2xl p-4 border border-white/5 space-y-1.5">
+            <p class="text-xs font-mono uppercase text-cyan-300 font-semibold">Contoh Masalah Klasik:</p>
+            <ul class="text-xs sm:text-sm text-slate-300 list-disc list-inside space-y-1">
+              <li>Pengurutan data (<em>Sorting</em> — Merge Sort <code class="font-mono">O(n log n)</code>)</li>
+              <li>Pencarian jalur terpendek (<em>Dijkstra's Shortest Path</em>)</li>
+              <li>Pengecekan keanggotaan Context-Free Grammar (<em>CYK Algorithm</em> <code class="font-mono">O(n³)</code>)</li>
+              <li>Uji bilangan prima (<em>AKS Primality Test</em>)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 2. Class NP -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 border-t-4 border-t-indigo-500 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">P ⊆ NP</span>
+            <span class="font-mono text-xl font-bold text-indigo-300">NP</span>
+          </div>
+          <h3 class="font-display text-2xl font-bold text-white">2. Class NP (Nondeterministic Polynomial Time)</h3>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Himpunan masalah keputusan di mana jika diberikan sebuah kandidat jawaban (<em>certificate / witness</em>), kebenarannya dapat <strong class="text-white">diverifikasi (verified)</strong> dalam waktu polinomial oleh DTM (atau setara dengan diselesaikan dalam waktu polinomial oleh <strong class="text-indigo-300">Non-Deterministic Turing Machine</strong>).
+          </p>
+          <div class="bg-void/70 rounded-2xl p-4 border border-white/5 space-y-1.5">
+            <p class="text-xs font-mono uppercase text-indigo-300 font-semibold">Contoh Masalah Klasik:</p>
+            <ul class="text-xs sm:text-sm text-slate-300 list-disc list-inside space-y-1">
+              <li>Permainan <em>Sudoku</em> ukuran <code class="font-mono">n × n</code> (sulit dicari, tapi mudah dicek)</li>
+              <li>Faktorisasi bilangan bulat besar (<em>Integer Factorization</em>)</li>
+              <li><em>Graph Isomorphism</em> &amp; <em>Hamiltonian Path</em></li>
+              <li>Seluruh masalah dalam kelas <code class="font-mono text-cyan-300">P</code> juga otomatis anggota <code class="font-mono text-indigo-300">NP</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 3. Class NP-Hard -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 border-t-4 border-t-pink-500 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs px-3 py-1 rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/30">At Least as Hard as NP</span>
+            <span class="font-mono text-xl font-bold text-pink-400">NP-Hard</span>
+          </div>
+          <h3 class="font-display text-2xl font-bold text-white">3. Class NP-Hard</h3>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Sebuah masalah <code class="font-mono text-pink-300">H</code> disebut <strong>NP-Hard</strong> jika <strong class="text-white">setiap masalah L di dalam NP dapat direduksi dalam waktu polinomial ke H</strong> (<code class="font-mono text-pink-300">∀ L ∈ NP, L ≤ₚ H</code>). Masalah NP-Hard <strong class="text-pink-300">tidak harus berada di dalam NP</strong> (bahkan bisa berupa masalah optimasi atau masalah yang <em>Undecidable</em>).
+          </p>
+          <div class="bg-void/70 rounded-2xl p-4 border border-white/5 space-y-1.5">
+            <p class="text-xs font-mono uppercase text-pink-300 font-semibold">Contoh Masalah Klasik:</p>
+            <ul class="text-xs sm:text-sm text-slate-300 list-disc list-inside space-y-1">
+              <li><em>Halting Problem</em> (masalah penghentian Mesin Turing — Undecidable!)</li>
+              <li><em>Traveling Salesperson Problem (TSP)</em> versi optimasi (cari rute terpendek)</li>
+              <li>Permainan catur digeneralisasi pada papan <code class="font-mono">n × n</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 4. Class NP-Complete -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 border-t-4 border-t-purple-500 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">NPC = NP ∩ NP-Hard</span>
+            <span class="font-mono text-xl font-bold text-purple-300">NP-Complete</span>
+          </div>
+          <h3 class="font-display text-2xl font-bold text-white">4. Class NP-Complete (NPC)</h3>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Irisan antara <code class="font-mono text-indigo-300">NP</code> dan <code class="font-mono text-pink-300">NP-Hard</code>. Masalah ini merupakan <strong class="text-white">masalah paling sulit di dalam kelas NP</strong>: solusinya dapat diverifikasi dalam waktu polinomial, dan jika salah satu masalah NP-Complete berhasil dipecahkan dalam waktu polinomial, maka <strong class="text-cyan-300">semua masalah NP terpecahkan (P = NP)</strong>.
+          </p>
+          <div class="bg-void/70 rounded-2xl p-4 border border-white/5 space-y-1.5">
+            <p class="text-xs font-mono uppercase text-purple-300 font-semibold">Contoh Masalah Klasik:</p>
+            <ul class="text-xs sm:text-sm text-slate-300 list-disc list-inside space-y-1">
+              <li><em>Boolean Satisfiability (SAT / 3-SAT)</em> — Teorema Cook-Levin (1971)</li>
+              <li><em>0/1 Knapsack Problem</em> (versi keputusan: apakah nilai ≥ K?)</li>
+              <li><em>Graph Coloring (k-Colorability)</em> &amp; <em>Clique Problem</em></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: CAKUPAN PEMBAGIAN MODUL TBO (TOPIK 0 - 3) ==================== -->
+    <section id="modul-lengkap" class="scroll-mt-24 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="max-w-3xl">
+          <span class="font-mono text-xs sm:text-sm font-semibold uppercase tracking-widest text-purple-400">Bagian 05 • Struktur Pembagian Kelompok (NIM mod 4)</span>
+          <h2 class="mt-2 font-display text-2xl sm:text-3xl font-bold text-white">
+            Ringkasan Modul TBO (Topik 0 – Topik 3)
+          </h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Topik 0 -->
+        <details class="glass-card rounded-2xl p-5 group">
+          <summary class="flex items-center justify-between cursor-pointer list-none">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-white/10">Topik (0)</span>
+              <span class="font-display font-semibold text-white text-base">Turing Machine &amp; Decidability (Modul Kelompok 0)</span>
+            </div>
+            <span class="text-slate-400 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <div class="mt-4 pt-3 border-t border-white/10 text-sm text-slate-300 space-y-2">
+            <p>
+              <strong class="text-cyan-300">Ringkasan Materi:</strong> Mesin Turing (TM) adalah model komputasi matematis yang diperkenalkan Alan Turing (1936) dengan pita memori tak terbatas dan head baca/tulis. Suatu bahasa disebut <em>Turing-Decidable</em> (Recursive) jika TM selalu berhenti (halt) baik saat menerima maupun menolak input.
+            </p>
+            <p contenteditable="true" class="text-xs font-mono text-slate-400 bg-void/60 p-2.5 rounded-xl border border-white/5 focus:outline-none focus:border-cyan-400">
+              [Klik untuk menambahkan catatan spesifik dari modul kelas untuk Topik 0 jika diperlukan]
+            </p>
+          </div>
+        </details>
+
+        <!-- Topik 1 -->
+        <details class="glass-card rounded-2xl p-5 group">
+          <summary class="flex items-center justify-between cursor-pointer list-none">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-white/10">Topik (1)</span>
+              <span class="font-display font-semibold text-white text-base">Undecidability &amp; Halting Problem (Modul Kelompok 1)</span>
+            </div>
+            <span class="text-slate-400 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <div class="mt-4 pt-3 border-t border-white/10 text-sm text-slate-300 space-y-2">
+            <p>
+              <strong class="text-purple-300">Ringkasan Materi:</strong> Tidak semua masalah dapat diselesaikan oleh algoritma. <em>Halting Problem</em> (menentukan apakah sembarang program P akan berhenti pada input I) terbukti <em>Undecidable</em> melalui metode pembuktian diagonalisasi (<em>Diagonalization</em>) dan kontradiksi.
+            </p>
+            <p contenteditable="true" class="text-xs font-mono text-slate-400 bg-void/60 p-2.5 rounded-xl border border-white/5 focus:outline-none focus:border-cyan-400">
+              [Klik untuk menambahkan catatan spesifik dari modul kelas untuk Topik 1 jika diperlukan]
+            </p>
+          </div>
+        </details>
+
+        <!-- Topik 2 -->
+        <details class="glass-card rounded-2xl p-5 group">
+          <summary class="flex items-center justify-between cursor-pointer list-none">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-white/10">Topik (2)</span>
+              <span class="font-display font-semibold text-white text-base">Reducibility &amp; Post Correspondence Problem (Modul Kelompok 2)</span>
+            </div>
+            <span class="text-slate-400 group-open:rotate-180 transition">▼</span>
+          </summary>
+          <div class="mt-4 pt-3 border-t border-white/10 text-sm text-slate-300 space-y-2">
+            <p>
+              <strong class="text-pink-300">Ringkasan Materi:</strong> <em>Reducibility</em> (Reduksi masalah <code class="font-mono">A ≤ B</code>) adalah teknik mengubah instans masalah A menjadi instans masalah B. Jika B dapat dipecahkan, maka A juga dapat dipecahkan; sebaliknya jika A <em>Undecidable</em>, maka B juga <em>Undecidable</em> (contohnya <em>Post Correspondence Problem / PCP</em>).
+            </p>
+            <p contenteditable="true" class="text-xs font-mono text-slate-400 bg-void/60 p-2.5 rounded-xl border border-white/5 focus:outline-none focus:border-cyan-400">
+              [Klik untuk menambahkan catatan spesifik dari modul kelas untuk Topik 2 jika diperlukan]
+            </p>
+          </div>
+        </details>
+
+        <!-- Topik 3 (Highlighted Active) -->
+        <div class="glass-card rounded-2xl p-5 border border-cyan-400/50 bg-gradient-to-br from-indigo-950/70 to-purple-950/70">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">Topik (3) ★</span>
+              <span class="font-display font-bold text-white text-base">Computational Complexity (Topik Utama Anda)</span>
+            </div>
+            <span class="text-xs font-mono text-emerald-400 font-semibold">Lengkap ✓</span>
+          </div>
+          <p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Dijelaskan secara mendalam pada Bagian 01 hingga Bagian 04 di atas (Definisi, Pengukuran Big-O, Hubungan dengan TBO, dan Kelas P, NP, NP-Hard, NP-Complete) serta dipresentasikan pada video lisan.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-purple-500/20 bg-[#03050d]/90 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-white">TBO<span class="text-cyan-400">.A</span></span>
+        <span>•</span>
+        <span>Tugas Individu Teori Bahasa dan Otomata — Topik (3) Computational Complexity</span>
+      </div>
+      <div class="flex items-center gap-4 font-mono text-xs">
+        <a href="#overview" class="hover:text-cyan-300 transition">Ke Atas ↑</a>
+        <a href="#video-presentasi" class="hover:text-pink-300 transition">Link Video</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT INTERACTIVITY ==================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* -----------------------------------------------------------
+       * 1. STARFIELD CANVAS ANIMATION (DARK GALAXY BACKGROUND)
+       * ----------------------------------------------------------- */
+      const canvas = document.getElementById('starfieldCanvas');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      const STAR_COUNT = 150;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function initStars() {
+        stars = [];
+        const colors = ['#ffffff', '#bae6fd', '#e9d5ff', '#fbcfe8', '#a5f3fc'];
+        for (let i = 0; i < STAR_COUNT; i++) {
+          stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            radius: Math.random() * 1.6 + 0.3,
+            alpha: Math.random() * 0.8 + 0.2,
+            delta: (Math.random() * 0.015 + 0.004) * (Math.random() < 0.5 ? 1 : -1),
+            speedY: Math.random() * 0.15 + 0.03,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function animateStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const s of stars) {
+          s.alpha += s.delta;
+          if (s.alpha <= 0.15 || s.alpha >= 1) s.delta *= -1;
+          s.y -= s.speedY;
+          if (s.y < 0) {
+            s.y = canvas.height;
+            s.x = Math.random() * canvas.width;
+          }
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+          ctx.fillStyle = s.color;
+          ctx.globalAlpha = Math.max(0.1, Math.min(1, s.alpha));
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animateStars);
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initStars();
+      });
+      resizeCanvas();
+      initStars();
+      animateStars();
+
+      /* -----------------------------------------------------------
+       * 2. MOBILE NAVIGATION MENU TOGGLE
+       * ----------------------------------------------------------- */
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      mobileLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+        });
+      });
+
+      /* -----------------------------------------------------------
+       * 3. BIG-O COMPLEXITY GROWTH VISUALIZER
+       * ----------------------------------------------------------- */
+      const nSlider = document.getElementById('nSlider');
+      const nValueDisplay = document.getElementById('nValueDisplay');
+      const bigOBarsContainer = document.getElementById('bigOBarsContainer');
+      const timeEstimateText = document.getElementById('timeEstimateText');
+
+      const complexityClasses = [
+        {
+          label: 'O(1)',
+          name: 'Constant Time',
+          example: 'Akses indeks array',
+          color: 'from-emerald-400 to-teal-500',
+          textColor: 'text-emerald-300',
+          calc: (n) => 1
+        },
+        {
+          label: 'O(log n)',
+          name: 'Logarithmic Time',
+          example: 'Binary Search',
+          color: 'from-cyan-400 to-sky-500',
+          textColor: 'text-cyan-300',
+          calc: (n) => Math.max(1, Math.round(Math.log2(n)))
+        },
+        {
+          label: 'O(n)',
+          name: 'Linear Time',
+          example: 'Linear Search / DFA',
+          color: 'from-blue-400 to-indigo-500',
+          textColor: 'text-blue-300',
+          calc: (n) => n
+        },
+        {
+          label: 'O(n log n)',
+          name: 'Linearithmic Time',
+          example: 'Merge Sort / Quick Sort',
+          color: 'from-indigo-400 to-purple-500',
+          textColor: 'text-indigo-300',
+          calc: (n) => Math.max(1, Math.round(n * Math.log2(n)))
+        },
+        {
+          label: 'O(n²)',
+          name: 'Quadratic Time',
+          example: 'Bubble Sort / Nested Loop',
+          color: 'from-purple-500 to-fuchsia-500',
+          textColor: 'text-purple-300',
+          calc: (n) => n * n
+        },
+        {
+          label: 'O(2ⁿ)',
+          name: 'Exponential Time',
+          example: 'Brute-force SAT / Subset',
+          color: 'from-pink-500 to-rose-600',
+          textColor: 'text-pink-400',
+          calc: (n) => Math.pow(2, n)
+        }
+      ];
+
+      function renderBigOBars(n) {
+        nValueDisplay.textContent = `n = ${n}`;
+        const maxVal = Math.pow(2, 30); // Reference ceiling for log scaling
+        const logMax = Math.log10(maxVal + 1);
+
+        let html = '';
+        complexityClasses.forEach(item => {
+          const ops = item.calc(n);
+          // Logarithmic visual percentage so small values remain visible while exponential explodes
+          const logVal = Math.log10(ops + 1);
+          const widthPercent = Math.min(100, Math.max(4, (logVal / logMax) * 100));
+
+          html += `
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between text-xs sm:text-sm gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold ${item.textColor} w-20">${item.label}</span>
+                  <span class="text-white font-medium">${item.name}</span>
+                  <span class="hidden sm:inline text-xs text-slate-400">(${item.example})</span>
+                </div>
+                <span class="font-mono font-semibold text-white bg-void/80 px-2.5 py-0.5 rounded-md border border-white/10">
+                  ${ops.toLocaleString('id-ID')} operasi
+                </span>
+              </div>
+              <div class="w-full h-3 bg-void/90 rounded-full overflow-hidden border border-white/5 p-0.5">
+                <div class="h-full rounded-full bg-gradient-to-r ${item.color} transition-all duration-300" style="width: ${widthPercent}%"></div>
+              </div>
+            </div>
+          `;
+        });
+
+        bigOBarsContainer.innerHTML = html;
+
+        const expOps = Math.pow(2, n).toLocaleString('id-ID');
+        const polyOps = (n * n).toLocaleString('id-ID');
+        timeEstimateText.textContent = `Pada n = ${n}: O(n²) hanya ${polyOps} operasi, sedangkan O(2ⁿ) melonjak menjadi ${expOps} operasi!`;
+      }
+
+      nSlider.addEventListener('input', (e) => {
+        renderBigOBars(parseInt(e.target.value, 10));
+      });
+      renderBigOBars(10);
+
+      /* -----------------------------------------------------------
+       * 4. INTERACTIVE VENN DIAGRAM INSPECTOR (P vs NP)
+       * ----------------------------------------------------------- */
+      const classDescriptions = {
+        P: {
+          badge: 'CLASS P • POLYNOMIAL TIME',
+          badgeColor: 'text-cyan-300 bg-cyan-500/15 border-cyan-500/30',
+          title: 'Kelas P (Mudah Diselesaikan)',
+          desc: 'Masalah keputusan yang dapat dipecahkan secara cepat oleh komputer deterministik dalam waktu polinomial O(nᵏ).',
+          property: 'Solving: Waktu Polinomial  |  Verifying: Waktu Polinomial',
+          examples: 'Binary Search, Merge Sort, Dijkstra Shortest Path, Pengenalan Bahasa Regular & Context-Free.'
+        },
+        NP: {
+          badge: 'CLASS NP • NONDETERMINISTIC POLYNOMIAL',
+          badgeColor: 'text-indigo-300 bg-indigo-500/15 border-indigo-500/30',
+          title: 'Kelas NP (Mudah Diverifikasi)',
+          desc: 'Masalah keputusan di mana jika seseorang memberikan bukti solusi (certificate), komputer dapat mengecek kebenarannya dalam waktu polinomial.',
+          property: 'Solving: Belum tentu Polinomial  |  Verifying: Waktu Polinomial',
+          examples: 'Sudoku, Integer Factorization, Graph Isomorphism, serta seluruh masalah di kelas P.'
+        },
+        NPComplete: {
+          badge: 'CLASS NP-COMPLETE • NP ∩ NP-HARD',
+          badgeColor: 'text-purple-300 bg-purple-500/15 border-purple-500/30',
+          title: 'Kelas NP-Complete (Masalah Tersulit di NP)',
+          desc: 'Berada di dalam NP sekaligus bersifat NP-Hard. Merupakan inti dari teka-teki P vs NP: jika satu saja masalah NP-Complete punya algoritma cepat (polinomial), maka P = NP.',
+          property: 'Solving: Eksponensial (sejauh ini)  |  Verifying: Waktu Polinomial',
+          examples: 'Boolean Satisfiability (SAT / 3-SAT), Clique, Vertex Cover, 0/1 Knapsack (Decision).'
+        },
+        NPHard: {
+          badge: 'CLASS NP-HARD • AT LEAST AS HARD AS NP',
+          badgeColor: 'text-pink-300 bg-pink-500/15 border-pink-500/30',
+          title: 'Kelas NP-Hard (Minimal Sesulit NP)',
+          desc: 'Setiap masalah di NP dapat direduksi ke masalah ini dalam waktu polinomial. Tidak wajib berada di dalam NP (bahkan bisa tidak dapat diverifikasi dalam waktu polinomial).',
+          property: 'Solving: Minimal Eksponensial / Undecidable  |  Verifying: Tidak harus Polinomial',
+          examples: 'Halting Problem (Undecidable), Traveling Salesperson Problem (Optimization), Generalized Chess.'
+        }
+      };
+
+      const vennDetailBox = document.getElementById('vennDetailBox');
+      const vennRegions = document.querySelectorAll('.venn-region');
+      const vennPills = document.querySelectorAll('.venn-pill');
+
+      function selectVennClass(key) {
+        const info = classDescriptions[key];
+        if (!info) return;
+
+        // Update SVG highlight
+        vennRegions.forEach(el => {
+          if (el.dataset.class === key) {
+            el.classList.add('venn-active');
+          } else {
+            el.classList.remove('venn-active');
+          }
+        });
+
+        // Update Pills highlight
+        vennPills.forEach(btn => {
+          if (btn.dataset.select === key) {
+            btn.className = 'venn-pill px-3.5 py-1.5 rounded-xl font-mono text-xs font-bold bg-indigo-600 text-white border border-cyan-400 shadow';
+          } else {
+            btn.className = 'venn-pill px-3.5 py-1.5 rounded-xl font-mono text-xs font-bold bg-white/5 text-slate-300 border border-white/10 hover:border-purple-400';
+          }
+        });
+
+        // Update Detail Content
+        vennDetailBox.innerHTML = `
+          <span class="inline-block font-mono text-[11px] font-bold px-2.5 py-1 rounded-md border ${info.badgeColor}">
+            ${info.badge}
+          </span>
+          <h4 class="font-display text-xl font-bold text-white">${info.title}</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">${info.desc}</p>
+          <div class="bg-void/90 rounded-xl p-3 border border-white/10 font-mono text-xs text-cyan-300">
+            ${info.property}
+          </div>
+          <p class="text-xs text-slate-400">
+            <strong class="text-slate-200">Contoh:</strong> ${info.examples}
+          </p>
+        `;
+      }
+
+      vennRegions.forEach(region => {
+        region.addEventListener('click', () => selectVennClass(region.dataset.class));
+      });
+
+      vennPills.forEach(pill => {
+        pill.addEventListener('click', () => selectVennClass(pill.dataset.select));
+      });
+
+      // Default selection
+      selectVennClass('P');
+
+      // Toggle P != NP vs P == NP
+      const btnPNeqNP = document.getElementById('btnPNeqNP');
+      const btnPEqNP = document.getElementById('btnPEqNP');
+      const vennDiagramSvg = document.getElementById('vennDiagramSvg');
+      const pEqualsNpView = document.getElementById('pEqualsNpView');
+
+      btnPNeqNP.addEventListener('click', () => {
+        btnPNeqNP.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-bold bg-indigo-600 text-white shadow transition';
+        btnPEqNP.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-bold text-slate-400 hover:text-white transition';
+        vennDiagramSvg.classList.remove('hidden');
+        pEqualsNpView.classList.add('hidden');
+      });
+
+      btnPEqNP.addEventListener('click', () => {
+        btnPEqNP.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-bold bg-pink-600 text-white shadow transition';
+        btnPNeqNP.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-bold text-slate-400 hover:text-white transition';
+        vennDiagramSvg.classList.add('hidden');
+        pEqualsNpView.classList.remove('hidden');
+      });
+    });
+  </script>
+
+</body></html>
